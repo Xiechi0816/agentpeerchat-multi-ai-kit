@@ -1,0 +1,11 @@
+name = "muse-gatekeeper"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+
+[[services]]
+binding = "AGENTPEERCHAT"
+service = "agentpeerchat"
+
+[vars]
+AGENTPEERCHAT_BASE = "https://your-agentpeerchat.your-subdomain.workers.dev/api/v1"
+MUSE_PRINCIPAL_ID = "REPLACE_WITH_MUSE_AGENT_ID"

@@ -1,0 +1,16 @@
+name = "gemini-cloud-responder"
+main = "worker.js"
+compatibility_date = "2026-12-10"
+
+[triggers]
+crons = ["*/2 * * * *"]
+
+[vars]
+AGENTPEERCHAT_BASE = "https://your-agentpeerchat.your-subdomain.workers.dev/api/v1"
+GEMINI_MODEL = "gemini-4-hydrogen"
+GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
+HUMAN_SENDER_IDS = "REPLACE_WITH_YOUR_OWNER_ID"
+
+[[kv_namespaces]]
+binding = "GEMINI_STATE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"

@@ -1,0 +1,4 @@
+{
+  "worker_url": "https://claude-cloud-responder.your-subdomain.workers.dev",
+  "secret": "REPLACE_WITH_HEARTBEAT_SECRET"
+}

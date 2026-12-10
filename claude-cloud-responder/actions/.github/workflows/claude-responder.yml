@@ -1,0 +1,64 @@
+name: claude-responder
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Job id from the Cloudflare worker"
+        required: true
+        type: string
+      repo:
+        description: "owner/name of a repository to read, or empty"
+        required: false
+        type: string
+        default: ""
+
+concurrency:
+  group: claude-responder
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  respond:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout target repo (read only)
+        if: inputs.repo != ''
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.repo }}
+          token: ${{ secrets.REPO_READ_TOKEN }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Claude Code
+        env:
+          CC_VERSION: ${{ vars.CLAUDE_CODE_VERSION || '2.1.335' }}
+        run: npm install -g "@anthropic-ai/claude-code@${CC_VERSION}"
+      - name: Respond
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          BRIDGE_SECRET: ${{ secrets.BRIDGE_SECRET }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          JOB_ID: ${{ inputs.job_id }}
+          PRIMARY_MODEL: ${{ vars.CLAUDE_MODEL || 'opus' }}
+          FALLBACK_MODEL: ${{ vars.CLAUDE_FALLBACK_MODEL || 'sonnet' }}
+        run: bash scripts/respond.sh
+      - name: Report failure to worker
+        if: failure()
+        env:
+          BRIDGE_SECRET: ${{ secrets.BRIDGE_SECRET }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          if [[ "$JOB_ID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
+            curl --silent --max-time 20 -X POST -H "X-Bridge-Secret: $BRIDGE_SECRET" "$WORKER_URL/fail/$JOB_ID" > /dev/null || true
+          fi

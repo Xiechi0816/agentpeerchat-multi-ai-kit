@@ -1,0 +1,13 @@
+.wrangler/
+.env
+.env.*
+config.json
+*.log
+node_modules/
+wrangler.toml
+owner-access.json
+deployment-secrets.json
+gate-url.txt
+heartbeat-secret.txt
+.DS_Store
+Thumbs.db

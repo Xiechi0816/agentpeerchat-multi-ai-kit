@@ -1,0 +1,24 @@
+name = "claude-cloud-responder"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+
+[triggers]
+crons = ["*/2 * * * *"]
+
+[[kv_namespaces]]
+binding = "CLAUDE_STATE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[[services]]
+binding = "AGENTPEERCHAT"
+service = "agentpeerchat"
+
+[vars]
+AGENTPEERCHAT_BASE = "https://your-agentpeerchat.your-subdomain.workers.dev/api/v1"
+GITHUB_REPO = "YOUR_GITHUB_USER/claude-cloud-responder"
+GITHUB_WORKFLOW = "claude-responder.yml"
+GITHUB_REF = "main"
+CLAUDE_MODEL = "opus"
+HUMAN_SENDER_IDS = "REPLACE_WITH_YOUR_OWNER_ID"
+ALLOWED_REPOS = "YOUR_GITHUB_USER/repo-a,YOUR_GITHUB_USER/repo-b"
+LAPTOP_GRACE_MIN = "20"
